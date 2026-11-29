@@ -1,5 +1,5 @@
 // ============================================
-// CALM CHECK v1.2 — PWA для спокойных проверок
+// CALM CHECK v1.4.0 — PWA для спокойных проверок
 // Vanilla JS, localStorage, Service Worker
 // ============================================
 
@@ -177,51 +177,153 @@ function init() {
 }
 
 
-// ========== PWA INSTALL ==========
+// ========== PWA INSTALL: боттом-шит «спокойствие в одно касание» ==========
+// Один раз при первом открытии на телефоне (localStorage), дальше — по кнопке 📲 в шапке.
+// Android — системная установка (beforeinstallprompt) или инструкция, iOS — инструкция.
+const INSTALL_SEEN_KEY = 'calmcheck-install-sheet-seen';
 let deferredPrompt = null;
 let pwaInstallBtn = null;
 
+function isAppInstalled() {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || window.navigator.standalone === true;
+}
+
+function getInstallPlatform() {
+  const ua = navigator.userAgent || '';
+  const iOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iOS) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return deferredPrompt ? 'desktop' : null;
+}
+
 function setupPWAInstall() {
   pwaInstallBtn = $('#btn-install-pwa');
-  if (!pwaInstallBtn) return;
+  if (isAppInstalled()) return;
+  const updateBtn = () => { if (pwaInstallBtn) pwaInstallBtn.classList.toggle('hidden', !getInstallPlatform()); };
+  updateBtn();
 
-  // Check if already installed (standalone or display-mode standalone)
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-    || window.navigator.standalone === true;
-
-  if (isStandalone) {
-    pwaInstallBtn.classList.add('hidden');
-    return;
-  }
-
-  // Listen for beforeinstallprompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    pwaInstallBtn.classList.remove('hidden');
+    updateBtn();
   });
 
-  // Listen for appinstalled
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    pwaInstallBtn.classList.add('hidden');
-    toast('Приложение установлено');
+    closeInstallSheet();
+    if (pwaInstallBtn) pwaInstallBtn.classList.add('hidden');
+    try { localStorage.setItem(INSTALL_SEEN_KEY, '1'); } catch (e) { /* приватный режим */ }
+    toast('CalmCheck установлен');
   });
 
-  // Handle install button click
-  pwaInstallBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) {
-      toast('Установка недоступна в этом браузере');
-      return;
-    }
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      toast('Установка начата');
-    }
-    deferredPrompt = null;
-    pwaInstallBtn.classList.add('hidden');
+  if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', () => {
+    const platform = getInstallPlatform();
+    if (platform) showInstallSheet(platform);
   });
+
+  setTimeout(maybeShowInstallSheet, 1500);
+}
+
+async function maybeShowInstallSheet() {
+  if (isAppInstalled()) return;
+  const platform = getInstallPlatform();
+  if (platform !== 'ios' && platform !== 'android') return;    // на десктопе сам не всплывает
+  try { if (localStorage.getItem(INSTALL_SEEN_KEY)) return; } catch (e) { return; }
+  if (platform === 'android' && !deferredPrompt) {
+    // браузер присылает событие установки с задержкой — ждём до 3 с
+    for (let i = 0; i < 30 && !deferredPrompt; i++) await new Promise(r => setTimeout(r, 100));
+  }
+  // не мешаем посреди проверки, паники или открытого окна
+  if (state.currentScreen !== 'home' || document.querySelector('.modal-overlay.show')) return;
+  showInstallSheet(platform);
+}
+
+const INSTALL_SHARE_ICON = '<svg class="inst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const INSTALL_ADD_ICON = '<svg class="inst-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const INSTALL_MENU_ICON = '<svg class="inst-ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+
+function showInstallSheet(platform) {
+  if (document.getElementById('install-sheet')) return;
+  const canPrompt = platform !== 'ios' && !!deferredPrompt;
+
+  let steps;
+  if (platform === 'ios') {
+    steps = [
+      `Нажмите «Поделиться» ${INSTALL_SHARE_ICON} внизу Safari`,
+      `Выберите «На экран „Домой“» ${INSTALL_ADD_ICON}`,
+      'Нажмите «Добавить» — CalmCheck будет рядом, когда снова захочется проверить',
+    ];
+  } else if (!canPrompt) {
+    steps = [
+      `Откройте меню браузера ${INSTALL_MENU_ICON} в правом верхнем углу`,
+      'Выберите «Установить приложение» или «Добавить на главный экран»',
+      'Подтвердите — CalmCheck появится среди ваших приложений',
+    ];
+  } else {
+    steps = [
+      'Открывается в одно касание — проверка за пару секунд',
+      'Работает без сети: дома, в подъезде, в дороге',
+      'Ваши сценарии и история остаются только на этом устройстве',
+    ];
+  }
+
+  const sheet = document.createElement('div');
+  sheet.id = 'install-sheet';
+  sheet.className = 'inst-sheet';
+  sheet.innerHTML = `
+    <div class="inst-backdrop" data-close></div>
+    <div class="inst-panel" role="dialog" aria-label="Установка CalmCheck">
+      <div class="inst-grab"></div>
+      <div class="inst-hero">
+        <span class="inst-ring" aria-hidden="true"></span>
+        <span class="inst-ring r2" aria-hidden="true"></span>
+        <img src="img/icon-192.png" alt="" class="inst-icon">
+      </div>
+      <div class="inst-overline">✓ Спокойный выход из дома</div>
+      <h2 class="inst-title">Спокойствие<br>в одно касание</h2>
+      <p class="inst-sub">${platform === 'ios'
+        ? 'Добавьте CalmCheck на экран «Домой» — проверка откроется сразу, без браузера и поиска вкладки.'
+        : canPrompt ? 'Установите CalmCheck — одна кнопка, и ваши проверки всегда под рукой.'
+        : 'Добавьте CalmCheck на главный экран — проверка откроется сразу, без браузера.'}</p>
+      <ol class="inst-steps">
+        ${steps.map((t, i) => `<li><span class="inst-num">${i + 1}</span><span class="inst-text">${t}</span></li>`).join('')}
+      </ol>
+      <div class="inst-actions">
+        ${canPrompt
+          ? `<button class="btn btn-primary" data-install>Установить</button>
+             <button class="btn btn-ghost" data-close>Позже</button>`
+          : `<button class="btn btn-primary" data-close>Понятно</button>`}
+      </div>
+    </div>
+  `;
+  sheet.addEventListener('click', (e) => {
+    if (e.target.closest('[data-install]')) installPwa();
+    else if (e.target.closest('[data-close]')) closeInstallSheet();
+  });
+  document.body.appendChild(sheet);
+  requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('open')));
+  try { localStorage.setItem(INSTALL_SEEN_KEY, '1'); } catch (e) { /* приватный режим */ }
+}
+
+function closeInstallSheet() {
+  const el = document.getElementById('install-sheet');
+  if (!el) return;
+  el.classList.remove('open');
+  setTimeout(() => el.remove(), 300);
+}
+
+async function installPwa() {
+  if (!deferredPrompt) { closeInstallSheet(); return; }
+  const ev = deferredPrompt;
+  deferredPrompt = null;
+  try {
+    ev.prompt();
+    const choice = await ev.userChoice;
+    if (choice && choice.outcome === 'accepted') toast('CalmCheck устанавливается');
+  } catch (e) { console.warn('Install prompt failed', e); }
+  closeInstallSheet();
 }
 
 function setupServiceWorker() {
@@ -736,6 +838,8 @@ function hidePicker() {
 // ========== SETTINGS ==========
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.settings.dark ? 'dark' : 'light');
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', state.settings.dark ? '#0F2029' : '#DCEBF0');
   document.body.classList.toggle('low-sensory', state.settings.lowSensory);
   $('#toggle-dark').classList.toggle('on', state.settings.dark);
   $('#toggle-low-sensory').classList.toggle('on', state.settings.lowSensory);

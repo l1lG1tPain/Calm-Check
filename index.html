@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#3B82F6">
+  <meta name="theme-color" content="#DCEBF0">
   <meta name="description" content="Спокойные сценарные проверки для снятия неопределённости">
   <title>Calm Check</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="img/favicon.ico">
-  <link rel="apple-touch-icon" href="img/CalmCheck-192.png">
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,8 +17,16 @@
     /* ========== CSS VARIABLES ========== */
     :root {
       /* PRIMARY PALETTE */
-      --primary-color: #4F8A9E;
-      --income-color: #27AE60;
+      --primary-color: #3E7490;
+      --primary-rgb: 62, 116, 144;
+      --primary-dark: #2F5D6E;
+      --sage: #7FA08C;
+      --sage-dark: #4F7A62;
+      --cream: #EFE4D4;
+      --bg-grad-a: #D6E8EF;
+      --bg-grad-m: #F3EEE6;
+      --bg-grad-b: #DDEADF;
+      --income-color: #5E9A74;
       --expense-color: #ff4b5c;
       --deposit-color: #9B59B6;
       --debt-color: #F1C40F;
@@ -26,8 +35,8 @@
       --secondary-color: #1A1A1A;
       --tertiary-color: #FFFFFF;
       --dark-color: #000000;
-      --accent-color: #E0EDF2;
-      --main-ground: #F5F7F9;
+      --accent-color: #E3EEF1;
+      --main-ground: #EEF3F2;
       --bg-secondary: #FFFFFF;
 
       /* MODIFIERS */
@@ -43,10 +52,10 @@
       --divider-color: #F1F5F9;
 
       /* SEMANTIC */
-      --success-color: #27AE60;
+      --success-color: #5E9A74;
       --warning-color: #F1C40F;
       --danger-color: #ff4b5c;
-      --info-color: #4F8A9E;
+      --info-color: #3E7490;
 
       /* SPACING */
       --spacing-xs: 4px;
@@ -70,9 +79,9 @@
       --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.16);
 
       /* GLASS EFFECT */
-      --glass-bg: rgba(255, 255, 255, 0.7);
-      --glass-border: rgba(255, 255, 255, 0.2);
-      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-shadow: 0 10px 30px rgba(47, 93, 110, 0.12);
 
       /* TRANSITIONS */
       --transition-fast: 0.15s ease-out;
@@ -91,19 +100,28 @@
     }
 
     [data-theme="dark"] {
-      --main-ground: #0F172A;
-      --bg-secondary: #1E293B;
-      --tertiary-color: #1E293B;
-      --accent-color: #1E3A4A;
+      --primary-color: #5E97AF;
+      --primary-rgb: 94, 151, 175;
+      --primary-dark: #3A6B80;
+      --success-color: #7DB08F;
+      --income-color: #7DB08F;
+      --info-color: #5E97AF;
+      --bg-grad-a: #0F2029;
+      --bg-grad-m: #121A1E;
+      --bg-grad-b: #13201A;
+      --main-ground: #10191E;
+      --bg-secondary: #17252D;
+      --tertiary-color: #17252D;
+      --accent-color: #1B3340;
       --text-primary: #E2E8F0;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
       --text-light: #1A1A1A;
-      --border-color: #2D3A4F;
+      --border-color: #263942;
       --border-color-hover: #3D4A5F;
       --divider-color: #162032;
-      --glass-bg: rgba(30, 41, 59, 0.6);
-      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-bg: rgba(22, 36, 44, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.08);
       --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     }
 
@@ -123,6 +141,11 @@
     body {
       font-family: var(--font-body);
       background: var(--main-ground);
+      background-image:
+        radial-gradient(60vmax 40vmax at 0% 0%, rgba(var(--primary-rgb), 0.16), transparent 60%),
+        radial-gradient(50vmax 40vmax at 100% 100%, rgba(127, 160, 140, 0.18), transparent 60%),
+        linear-gradient(160deg, var(--bg-grad-a), var(--bg-grad-m) 55%, var(--bg-grad-b));
+      background-attachment: fixed;
       color: var(--text-primary);
       min-height: 100vh;
       overflow-x: hidden;
@@ -165,7 +188,7 @@
       margin: 0 auto;
       min-height: 100vh;
       position: relative;
-      background: var(--main-ground);
+      background: transparent;
     }
 
     .screen {
@@ -192,7 +215,8 @@
       top: 0;
       z-index: var(--z-header);
       background: var(--glass-bg);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-bottom: 1px solid var(--glass-border);
       transition: var(--transition-normal);
     }
@@ -208,9 +232,9 @@
     }
 
     .header h1 img {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-md);
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 3px 8px rgba(var(--primary-rgb), 0.3));
     }
 
     .header-actions {
@@ -259,26 +283,26 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
       color: var(--text-inverse);
       border: none;
-      box-shadow: 0 4px 12px rgba(79, 138, 158, 0.3);
+      box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
     }
 
     .btn-primary:hover {
-      box-shadow: 0 6px 20px rgba(79, 138, 158, 0.4);
+      box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
       transform: translateY(-2px);
     }
 
     .btn-soft {
-      background: rgba(79, 138, 158, 0.1);
+      background: rgba(var(--primary-rgb), 0.1);
       color: var(--primary-color);
-      border: 1px solid rgba(79, 138, 158, 0.2);
+      border: 1px solid rgba(var(--primary-rgb), 0.2);
     }
 
     .btn-soft:hover {
-      background: rgba(79, 138, 158, 0.15);
-      border-color: rgba(79, 138, 158, 0.3);
+      background: rgba(var(--primary-rgb), 0.15);
+      border-color: rgba(var(--primary-rgb), 0.3);
     }
 
     .btn-danger {
@@ -348,7 +372,8 @@
     /* ========== CARDS ========== */
     .card {
       background: var(--glass-bg);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-xl);
       padding: 16px;
@@ -363,10 +388,10 @@
     }
 
     .card:hover {
-      border-color: rgba(79, 138, 158, 0.3);
-      background: rgba(255, 255, 255, 0.8);
+      border-color: rgba(var(--primary-rgb), 0.3);
+      background: var(--glass-bg);
       transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(79, 138, 158, 0.15);
+      box-shadow: 0 12px 24px rgba(var(--primary-rgb), 0.15);
     }
 
     .card:active {
@@ -392,14 +417,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.1), rgba(79, 138, 158, 0.05));
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--primary-rgb), 0.05));
       border-radius: var(--radius-lg);
       transition: all var(--transition-normal);
     }
 
     .card:hover .card-icon {
       transform: scale(1.12) rotate(-3deg);
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.2), rgba(79, 138, 158, 0.1));
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.2), rgba(var(--primary-rgb), 0.1));
     }
 
     .card-content {
@@ -428,7 +453,7 @@
     }
 
     .card.pinned {
-      border-left: 4px solid var(--primary-color);
+      border-left: 4px solid var(--sage);
     }
 
     /* ========== STEP ITEMS ========== */
@@ -449,7 +474,7 @@
     }
 
     .step-item:hover {
-      border-color: rgba(79, 138, 158, 0.3);
+      border-color: rgba(var(--primary-rgb), 0.3);
       background: rgba(255, 255, 255, 0.8);
     }
 
@@ -480,7 +505,7 @@
     }
 
     .step-item.checked .step-checkbox {
-      background: linear-gradient(135deg, var(--success-color), #1e8449);
+      background: linear-gradient(135deg, var(--success-color), var(--sage-dark));
       border-color: var(--success-color);
       color: var(--text-inverse);
       animation: checkPop 0.4s var(--transition-slow);
@@ -543,7 +568,7 @@
 
     .step-add-note input:focus {
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
     }
 
     /* ========== PROGRESS ========== */
@@ -557,7 +582,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
       border-radius: 3px;
       transition: width var(--transition-slow);
     }
@@ -633,7 +658,7 @@
     .form-select:focus,
     .form-textarea:focus {
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
     }
 
     .form-textarea {
@@ -665,7 +690,7 @@
     }
 
     .history-item:hover {
-      border-color: rgba(59, 130, 246, 0.3);
+      border-color: rgba(var(--primary-rgb), 0.3);
       transform: translateX(4px);
       background: rgba(255, 255, 255, 0.8);
     }
@@ -712,15 +737,15 @@
       width: 180px;
       height: 180px;
       border-radius: 50%;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
-      border: 3px solid rgba(59, 130, 246, 0.2);
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--primary-rgb), 0.05));
+      border: 3px solid rgba(var(--primary-rgb), 0.2);
       margin: 35px auto;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 4rem;
       animation: breathe 12s ease-in-out infinite;
-      box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+      box-shadow: 0 0 40px rgba(var(--primary-rgb), 0.15);
     }
 
     @keyframes breathe {
@@ -770,7 +795,7 @@
     }
 
     .setting-row:hover {
-      border-color: rgba(59, 130, 246, 0.3);
+      border-color: rgba(var(--primary-rgb), 0.3);
       transform: translateX(2px);
     }
 
@@ -812,7 +837,7 @@
     }
 
     .toggle.on {
-      background: linear-gradient(135deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
     }
 
     .toggle.on::after {
@@ -841,7 +866,8 @@
       width: 100%;
       max-width: 480px;
       background: var(--glass-bg);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-top: 1px solid var(--glass-border);
       display: flex;
       justify-content: space-around;
@@ -878,7 +904,7 @@
       bottom: -8px;
       width: 24px;
       height: 3px;
-      background: linear-gradient(90deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
       border-radius: 2px;
       animation: navDot 0.4s var(--transition-slow);
     }
@@ -923,7 +949,8 @@
 
     .modal {
       background: var(--glass-bg);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-2xl);
       width: 100%;
@@ -986,14 +1013,14 @@
 
     .picker-item:hover {
       border-color: var(--primary-color);
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.15), rgba(79, 138, 158, 0.05));
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.15), rgba(var(--primary-rgb), 0.05));
       transform: scale(1.08);
     }
 
     .picker-item.selected {
       border-color: var(--primary-color);
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.2), rgba(79, 138, 158, 0.1));
-      box-shadow: 0 0 0 4px rgba(79, 138, 158, 0.1);
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.2), rgba(var(--primary-rgb), 0.1));
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
     }
 
     /* ========== EMPTY STATE ========== */
@@ -1071,10 +1098,10 @@
     }
 
     .tag.active {
-      background: linear-gradient(135deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
       color: var(--text-inverse);
       border-color: var(--primary-color);
-      box-shadow: 0 4px 12px rgba(79, 138, 158, 0.3);
+      box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
     }
 
     /* ========== RIPPLE ========== */
@@ -1143,7 +1170,7 @@
     }
 
     .stat-card:hover {
-      border-color: rgba(79, 138, 158, 0.3);
+      border-color: rgba(var(--primary-rgb), 0.3);
       transform: translateY(-4px);
       background: rgba(255, 255, 255, 0.8);
     }
@@ -1206,7 +1233,7 @@
     }
 
     .pin-dot.filled {
-      background: linear-gradient(135deg, var(--primary-color), #3D6F80);
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
       border-color: var(--primary-color);
       animation: pinPop 0.4s var(--transition-slow);
     }
@@ -1249,7 +1276,7 @@
     }
 
     .pin-key:hover {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0));
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.05), rgba(var(--primary-rgb), 0));
       border-color: var(--primary-color);
     }
 
@@ -1259,72 +1286,127 @@
 
     /* ========== AKULKA PROJECTS ========== */
     .akulka-projects {
-      margin-top: 24px;
-      margin-bottom: 24px;
+      margin: 28px 0 24px;
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .ak-hero {
+      position: relative;
+      padding: 22px 20px 20px;
+      color: #fff;
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(56, 189, 248, 0.55), transparent 60%),
+        linear-gradient(135deg, #0B2A4A 0%, #12508A 55%, #1C7FC0 100%);
+      overflow: hidden;
+    }
+
+    .ak-hero::after {
+      content: '';
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -18px;
+      height: 40px;
+      background: radial-gradient(60% 100% at 50% 0%, rgba(255, 255, 255, 0.18), transparent 70%);
+    }
+
+    .ak-hero-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ak-fin {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 16px rgba(56, 189, 248, 0.55));
+      animation: akFinSwim 3.2s ease-in-out infinite;
+    }
+
+    @keyframes akFinSwim {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
     }
 
     .company-title {
       font-family: var(--font-heading);
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.3px;
-      margin-bottom: 6px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 2px;
     }
 
     .company-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
+      font-size: 0.82rem;
       line-height: 1.4;
+      opacity: 0.85;
     }
 
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+    .ak-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .ak-badges span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .products-list {
+      padding: 6px;
     }
 
     .product-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--glass-shadow);
-      transition: all var(--transition-normal);
-      cursor: pointer;
-      text-decoration: none;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      position: relative;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      color: inherit;
+      transition: background var(--transition-fast), transform var(--transition-fast);
     }
 
-    .product-card:hover {
-      border-color: rgba(79, 138, 158, 0.3);
-      background: rgba(255, 255, 255, 0.85);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(79, 138, 158, 0.12);
+    .product-card + .product-card {
+      margin-top: 2px;
     }
 
-    .product-card.link::after {
-      content: '↗';
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      opacity: 0.6;
+    .product-card:active {
+      transform: scale(0.98);
+      background: rgba(var(--primary-rgb), 0.1);
+    }
+
+    @media (hover: hover) {
+      .product-card:hover {
+        background: rgba(var(--primary-rgb), 0.08);
+      }
     }
 
     .product-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      margin-bottom: 10px;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 12px;
       object-fit: cover;
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.1), rgba(79, 138, 158, 0.05));
+      box-shadow: 0 4px 12px rgba(15, 40, 60, 0.18);
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
     }
 
     .product-card h3 {
@@ -1332,7 +1414,6 @@
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--text-primary);
-      margin-bottom: 4px;
       letter-spacing: -0.2px;
     }
 
@@ -1340,19 +1421,59 @@
       font-size: 0.78rem;
       color: var(--text-secondary);
       line-height: 1.35;
-      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .product-version {
-      display: inline-block;
-      font-size: 0.7rem;
+    .product-open {
+      flex-shrink: 0;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--primary-color);
-      background: rgba(79, 138, 158, 0.1);
-      padding: 3px 8px;
+      background: rgba(var(--primary-rgb), 0.12);
+      padding: 6px 12px;
       border-radius: 20px;
-      margin-top: auto;
     }
+
+    /* ========== INSTALL SHEET ========== */
+    .inst-sheet { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+    .inst-sheet.open { pointer-events: auto; }
+    .inst-backdrop { position: absolute; inset: 0; background: rgba(15, 32, 41, 0.42); opacity: 0; transition: opacity 0.28s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .inst-sheet.open .inst-backdrop { opacity: 1; }
+    .inst-panel {
+      position: relative; width: 100%; max-width: 480px; max-height: 88svh; overflow-y: auto;
+      border-radius: 30px 30px 0 0; padding: 10px 22px calc(22px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(90% 60% at 50% 0%, rgba(var(--primary-rgb), 0.16), transparent 70%),
+        linear-gradient(180deg, var(--bg-grad-a), var(--bg-grad-m) 60%, var(--bg-grad-b));
+      border-top: 1px solid var(--glass-border);
+      box-shadow: 0 -24px 60px -20px rgba(15, 32, 41, 0.45);
+      transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    }
+    .inst-sheet.open .inst-panel { transform: none; }
+    .inst-grab { width: 42px; height: 5px; border-radius: 9px; background: var(--border-color-hover); margin-bottom: 4px; }
+    .inst-hero { position: relative; width: 120px; height: 120px; display: grid; place-items: center; margin-top: 4px; }
+    .inst-icon { position: relative; width: 88px; height: 88px; filter: drop-shadow(0 12px 24px rgba(var(--primary-rgb), 0.35)); }
+    .inst-ring { position: absolute; inset: 10px; border-radius: 50%; border: 2px solid rgba(var(--primary-rgb), 0.35); animation: instBreath 4s ease-in-out infinite; }
+    .inst-ring.r2 { inset: 0; border-color: rgba(127, 160, 140, 0.35); animation-delay: 2s; }
+    @keyframes instBreath { 0%, 100% { transform: scale(0.9); opacity: 0.2; } 50% { transform: scale(1.06); opacity: 1; } }
+    .inst-overline { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sage-dark); background: rgba(127, 160, 140, 0.18); padding: 5px 12px; border-radius: 20px; }
+    [data-theme="dark"] .inst-overline { color: var(--success-color); }
+    .inst-title { font-family: var(--font-heading); font-weight: 800; font-size: 1.6rem; line-height: 1.12; letter-spacing: -0.5px; color: var(--text-primary); }
+    .inst-sub { font-size: 0.92rem; line-height: 1.45; color: var(--text-secondary); max-width: 330px; }
+    .inst-steps { list-style: none; width: 100%; text-align: left; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 4px 12px; }
+    .inst-steps li { display: flex; align-items: center; gap: 12px; padding: 11px 2px; }
+    .inst-steps li + li { border-top: 1px dashed var(--border-color); }
+    .inst-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-heading); font-weight: 800; font-size: 0.85rem; color: #fff; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); }
+    .inst-text { font-size: 0.9rem; line-height: 1.4; color: var(--text-primary); }
+    .inst-ico { width: 18px; height: 18px; vertical-align: -3px; margin: 0 2px; color: var(--primary-color); }
+    .inst-actions { display: flex; gap: 10px; width: 100%; margin-top: 4px; }
+    .inst-actions .btn { flex: 1; padding: 14px 16px; }
+    .inst-actions .btn-primary { flex: 1.5; }
+    body.low-sensory .inst-ring { display: none; }
+    @media (prefers-reduced-motion: reduce) { .inst-ring { animation: none; } }
 
     .about-dev {
       display: flex;
@@ -1369,7 +1490,7 @@
     }
 
     .about-dev:hover {
-      border-color: rgba(79, 138, 158, 0.3);
+      border-color: rgba(var(--primary-rgb), 0.3);
       transform: translateX(2px);
     }
 
@@ -1379,7 +1500,7 @@
       border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(79, 138, 158, 0.15), rgba(79, 138, 158, 0.05));
+      background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.15), rgba(var(--primary-rgb), 0.05));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1539,7 +1660,7 @@
 
     <!-- HEADER -->
     <div class="header">
-      <h1 id="page-title"><img src="img/CalmCheck.png" alt="Calm Check" style="width:32px;height:32px;border-radius:8px;vertical-align:middle;">Calm Check</h1>
+      <h1 id="page-title"><img src="img/icon-192.png" alt="Calm Check" style="width:34px;height:34px;vertical-align:middle;">Calm Check</h1>
       <div class="header-actions">
         <button class="btn btn-ghost btn-icon hidden" id="btn-install-pwa" title="Установить приложение">📲</button>
         <button class="btn btn-ghost btn-icon" id="btn-theme" title="Тема">🌙</button>
@@ -1727,40 +1848,73 @@
 
       <!-- AKULKA PROJECTS -->
       <div class="akulka-projects">
-        <h2 class="company-title">Akulka Projects</h2>
-        <p class="company-subtitle">
-          Инди-экосистема продуктов, которые делают жизнь проще и приятнее
-        </p>
+        <div class="ak-hero">
+          <div class="ak-hero-row">
+            <img src="img/akulka/fin.webp" class="ak-fin" alt="">
+            <div>
+              <h2 class="company-title">Akulka Projects</h2>
+              <p class="company-subtitle">Инди-студия маленьких полезных приложений</p>
+            </div>
+          </div>
+          <div class="ak-badges"><span>Без рекламы</span><span>Работают в браузере</span><span>Ставятся как приложение</span></div>
+        </div>
 
-        <div class="products-grid">
-          <a href="https://l1lg1tpain.github.io/TrackIt/index.html" class="product-card link" target="_blank" rel="noopener noreferrer">
-            <img src="img/trackit-icon.png" class="product-icon" alt="TrackIt">
-            <h3>TrackIt</h3>
-            <p>Счётчик очков для настольных игр</p>
-            <span class="product-version">v3.5</span>
+        <div class="products-list">
+          <a href="https://budgetit.app/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/budgetit.webp" class="product-icon" alt="Budgetit" loading="lazy">
+            <div class="product-info">
+              <h3>Budgetit</h3>
+              <p>Бюджет с акулкой-помощницей</p>
+            </div>
+            <span class="product-open">Открыть</span>
           </a>
-
-          <a href="https://migry-bice.vercel.app/" target="_blank" class="product-card link" rel="noopener noreferrer">
-            <img src="img/migri-icon.png" class="product-icon" alt="Мигри">
-            <h3>Мигри</h3>
-            <p>Трекер головной боли с аналитикой</p>
-            <span class="product-version">v1.0</span>
+          <a href="https://migry-bice.vercel.app/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/migry.webp" class="product-icon" alt="Migry" loading="lazy">
+            <div class="product-info">
+              <h3>Migry</h3>
+              <p>Дневник мигрени</p>
+            </div>
+            <span class="product-open">Открыть</span>
           </a>
-
-          <a href="https://budgetit.app" class="product-card link" target="_blank" rel="noopener noreferrer">
-            <img src="img/budgetit-icon.png" class="product-icon" alt="BudgetIt">
-            <h3>BudgetIt</h3>
-            <p>Учёт финансов с аналитикой</p>
-            <span class="product-version">v4.0.1</span>
+          <a href="https://teatimer-livid.vercel.app/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/teatimer.webp" class="product-icon" alt="TeaTimer" loading="lazy">
+            <div class="product-info">
+              <h3>TeaTimer</h3>
+              <p>Таймер гунфу-ча</p>
+            </div>
+            <span class="product-open">Открыть</span>
           </a>
-
-
-
-          <a href="https://t.me/LUdomania_app_bot" target="_blank" class="product-card link" rel="noopener noreferrer">
-            <img src="img/ludomania-icon.png" class="product-icon" alt="Ludomania">
-            <h3>Ludomania</h3>
-            <p>Мини-игра в Telegram</p>
-            <span class="product-version">beta</span>
+          <a href="https://l1lg1tpain.github.io/TrackIt/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/trackit.webp" class="product-icon" alt="TrackIt" loading="lazy">
+            <div class="product-info">
+              <h3>TrackIt</h3>
+              <p>Счёт в настольных играх</p>
+            </div>
+            <span class="product-open">Открыть</span>
+          </a>
+          <a href="https://hookahhub.netlify.app/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/hookahub.webp" class="product-icon" alt="Hookahub" loading="lazy">
+            <div class="product-info">
+              <h3>Hookahub</h3>
+              <p>«IMDb» для кальяна</p>
+            </div>
+            <span class="product-open">Открыть</span>
+          </a>
+          <a href="https://akulkin.project-xype.workers.dev/" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/akulkin.webp" class="product-icon" alt="Akulkin" loading="lazy">
+            <div class="product-info">
+              <h3>Akulkin</h3>
+              <p>Вырасти свою акулку</p>
+            </div>
+            <span class="product-open">Открыть</span>
+          </a>
+          <a href="https://t.me/LUdomania_app_bot" class="product-card" target="_blank" rel="noopener noreferrer">
+            <img src="img/akulka/ludomania.webp" class="product-icon" alt="Ludomania" loading="lazy">
+            <div class="product-info">
+              <h3>Ludomania</h3>
+              <p>Кликер с автоматами призов · Telegram</p>
+            </div>
+            <span class="product-open">Открыть</span>
           </a>
         </div>
       </div>
@@ -1782,7 +1936,7 @@
       </a>
 
       <div class="footer-text">
-        Calm Check v1.3 · Локальное хранение · Приватность по умолчанию
+        Calm Check v1.4.0 · Локальное хранение · Приватность по умолчанию
       </div>
     </div>
 
